@@ -1,3 +1,8 @@
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9.1-orange.svg)
+![Data](https://img.shields.io/badge/data-ClinVar-green.svg)
+
 # Variant Pathogenicity Classifier
 
 A supervised machine-learning classifier that predicts whether a human genetic
@@ -130,6 +135,16 @@ real decision about a variant, a diagnosis, or a patient. Specifically:
   hardware. The full dataset would very likely shift the numbers slightly
   but the qualitative conclusions (imbalance, feature reliance, "not a
   diagnostic tool") would not change.
+
+  ## Pipeline
+
+```mermaid
+flowchart TD
+    A[01_download_clinvar.py<br/>fetch variant_summary.txt.gz] --> B[02_clean_and_featurize.py<br/>filter GRCh37 + binary labels<br/>engineer 7 features]
+    B --> C[03_train_models.py<br/>logistic regression + random forest<br/>480k train / 120k test]
+    C --> D[04_evaluate.py<br/>precision, recall, F1<br/>ROC-AUC, PR-AUC, confusion matrices]
+    D --> E[results/<br/>metrics.json + figures]
+```
 
 ## Repository layout
 
