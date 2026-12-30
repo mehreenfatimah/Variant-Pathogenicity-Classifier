@@ -78,7 +78,7 @@ large share of the model's decisions, alongside variant type (SNV vs.
 deletion) and gene-level frequency. This is an important caveat, not just a
 footnote — see the next section.
 
-## Honest limitations
+## limitations
 
 This is a learning/portfolio project, built to demonstrate a real,
 reproducible ML pipeline on real biological data. It is **not** a clinical or
