@@ -204,3 +204,74 @@ Built for educational purposes as part of a final-year BS Bioinformatics
 project. Not peer-reviewed, not validated against a clinical gold standard
 beyond ClinVar's own labels, and not intended for use in any clinical,
 diagnostic, or research decision-making context.
+## Ablation: how much of the performance is classification metadata?
+
+The feature-importance plot above shows `NumberSubmitters` and `ReviewStars`
+as the two most important Random Forest features. Both describe ClinVar's
+*curation process* for a variant — how many labs submitted a classification
+and how much consensus/review it received — not anything about the
+variant's own biology. A model leaning on them is partly learning "this
+variant has already been reviewed a lot," which is a real, exploitable
+pattern in ClinVar today but is **not available for a brand-new variant
+nobody has classified yet** (such a variant would show up with
+`NumberSubmitters = 1` and `ReviewStars = 0` at best). That gap between
+"fits ClinVar's archive" and "generalizes to an unreviewed variant" was
+flagged as a caveat but never measured — this section measures it.
+
+**Setup.** Both models were retrained from scratch on the exact same
+train/test split already in `data/` (480k train / 120k test, same random
+seed, same hyperparameters as `03_train_models.py`), with `NumberSubmitters`
+and `ReviewStars` dropped, leaving five biology-adjacent features: `Type`,
+`Chromosome`, `OriginSimple`, `GeneFreq`, `VariantLength`. No tuning was done
+on the reduced models — the gap below is the raw effect of removing the two
+features, not a best-case comparison.
+
+| Metric | LogReg (full) | LogReg (biology-only) | Δ | RF (full) | RF (biology-only) | Δ |
+|---|---|---|---|---|---|---|
+| ROC-AUC | 0.827 | 0.796 | **−0.031 (−3.7%)** | 0.857 | 0.824 | **−0.034 (−3.9%)** |
+| PR-AUC | 0.462 | 0.461 | −0.001 (−0.3%) | 0.539 | 0.502 | **−0.037 (−6.8%)** |
+| Recall (pathogenic) | 0.621 | 0.572 | −0.049 (−7.9%) | 0.700 | 0.522 | **−0.179 (−25.5%)** |
+| Precision (pathogenic) | 0.348 | 0.333 | −0.015 (−4.2%) | 0.353 | 0.471 | +0.118 (+33.2%) |
+| F1 (pathogenic) | 0.446 | 0.421 | −0.025 (−5.6%) | 0.470 | 0.495 | +0.025 (+5.4%) |
+| Accuracy | 0.847 | 0.844 | −0.003 (−0.3%) | 0.843 | 0.894 | +0.051 (+6.1%) |
+
+See `results/ablation_metrics.json` for the full numbers (including both
+confusion matrices) and `results/ablation_comparison.png` for a side-by-side
+chart.
+
+**Reading this honestly.** ROC-AUC and PR-AUC are threshold-independent and
+the cleanest summary of how well each model ranks pathogenic variants above
+benign ones; both drop for both models when the two metadata features are
+removed, confirming they were doing genuine discriminative work — a
+**3.7-3.9% relative drop in ROC-AUC** for both models, and a **6.8% relative
+drop in PR-AUC** for Random Forest specifically (PR-AUC barely moves for
+Logistic Regression, whose weaker, linear fit was never leaning on these two
+features as heavily as the Random Forest's splits were).
+
+Precision, recall, F1 and accuracy are threshold-dependent, and the full and
+biology-only Random Forest models land on genuinely different operating
+points, not just a scaled-down version of the same classifier. Removing
+`ReviewStars`/`NumberSubmitters` costs Random Forest **25.5% of its recall**
+on pathogenic variants — the single largest effect in this table — while its
+precision, F1 and accuracy all go *up*. In other words, the full model (with
+classification metadata) is tuned toward flagging more pathogenic variants,
+including more false positives, than the biology-only model is; the
+biology-only model is more conservative and "looks" better on accuracy/F1
+partly because pathogenic variants are only ~10% of the test set, where
+correctly leaving more variants as "benign" inflates several metrics for
+free (see "Why not just accuracy" above). The ROC-AUC/PR-AUC drop is the more
+trustworthy signal of how much actual separating power came from
+classification metadata rather than variant biology, and it is consistently
+negative for both models.
+
+**Bottom line:** a meaningful share of this classifier's performance —
+on the order of a 4-7% relative drop in the threshold-independent
+discrimination metrics (ROC-AUC, PR-AUC), and over a quarter of Random
+Forest's recall — comes from ClinVar's own review metadata rather than from
+the variant's biology. That confirms the caveat above: this model, as
+trained, should not be expected to perform at its reported numbers on a
+genuinely novel, unreviewed variant, and the biology-only numbers in this
+table are a more realistic estimate of that scenario (with the caveat that
+even `GeneFreq` is itself computed from ClinVar submission counts per gene,
+so some ClinVar-ascertainment signal likely remains in the "biology-only"
+model too).

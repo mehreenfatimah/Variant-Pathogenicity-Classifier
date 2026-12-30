@@ -1,0 +1,178 @@
+{
+  "description": "Ablation comparing models trained on the full 7-feature set against models trained with ReviewStars and NumberSubmitters (ClinVar classification-process metadata) removed, leaving 5 biology-adjacent features: Type, Chromosome, OriginSimple, GeneFreq, VariantLength.",
+  "dropped_features": [
+    "ReviewStars",
+    "NumberSubmitters"
+  ],
+  "full_feature_set": [
+    "Type",
+    "Chromosome",
+    "OriginSimple",
+    "ReviewStars",
+    "NumberSubmitters",
+    "VariantLength",
+    "GeneFreq"
+  ],
+  "biology_only_feature_set": [
+    "Type",
+    "Chromosome",
+    "OriginSimple",
+    "VariantLength",
+    "GeneFreq"
+  ],
+  "n_test": 120000,
+  "results": {
+    "LogisticRegression": {
+      "full_features": {
+        "accuracy": 0.8468333333333333,
+        "precision": 0.34752941176470586,
+        "recall": 0.6205882352941177,
+        "f1": 0.4455505279034691,
+        "roc_auc": 0.8266591329223641,
+        "pr_auc": 0.4618309485374068,
+        "confusion_matrix": [
+          [
+            94235,
+            13865
+          ],
+          [
+            4515,
+            7385
+          ]
+        ]
+      },
+      "biology_only_features": {
+        "accuracy": 0.8439416666666667,
+        "precision": 0.33294180981745214,
+        "recall": 0.5716806722689075,
+        "f1": 0.4208084619429066,
+        "roc_auc": 0.7959562278935627,
+        "pr_auc": 0.46060425636429725,
+        "confusion_matrix": [
+          [
+            94470,
+            13630
+          ],
+          [
+            5097,
+            6803
+          ]
+        ]
+      },
+      "drop": {
+        "precision": {
+          "full": 0.34752941176470586,
+          "biology_only": 0.33294180981745214,
+          "absolute_drop": 0.014587601947253725,
+          "relative_drop_pct": 4.1975157938949454
+        },
+        "recall": {
+          "full": 0.6205882352941177,
+          "biology_only": 0.5716806722689075,
+          "absolute_drop": 0.048907563025210155,
+          "relative_drop_pct": 7.880839539607323
+        },
+        "f1": {
+          "full": 0.4455505279034691,
+          "biology_only": 0.4208084619429066,
+          "absolute_drop": 0.024742065960562498,
+          "relative_drop_pct": 5.553144797512842
+        },
+        "roc_auc": {
+          "full": 0.8266591329223641,
+          "biology_only": 0.7959562278935627,
+          "absolute_drop": 0.030702905028801464,
+          "relative_drop_pct": 3.7140949402279126
+        },
+        "pr_auc": {
+          "full": 0.4618309485374068,
+          "biology_only": 0.46060425636429725,
+          "absolute_drop": 0.001226692173109556,
+          "relative_drop_pct": 0.2656149781634216
+        },
+        "accuracy": {
+          "full": 0.8468333333333333,
+          "biology_only": 0.8439416666666667,
+          "absolute_drop": 0.0028916666666666258,
+          "relative_drop_pct": 0.3414682149183183
+        }
+      }
+    },
+    "RandomForest": {
+      "full_features": {
+        "accuracy": 0.8431666666666666,
+        "precision": 0.35330280674976683,
+        "recall": 0.7002521008403362,
+        "f1": 0.4696500028180127,
+        "roc_auc": 0.8572944095492036,
+        "pr_auc": 0.5386959669742764,
+        "confusion_matrix": [
+          [
+            92847,
+            15253
+          ],
+          [
+            3567,
+            8333
+          ]
+        ]
+      },
+      "biology_only_features": {
+        "accuracy": 0.8943666666666666,
+        "precision": 0.4705837755875663,
+        "recall": 0.5215966386554621,
+        "f1": 0.4947787963332005,
+        "roc_auc": 0.8235619757616275,
+        "pr_auc": 0.5019880002497095,
+        "confusion_matrix": [
+          [
+            101117,
+            6983
+          ],
+          [
+            5693,
+            6207
+          ]
+        ]
+      },
+      "drop": {
+        "precision": {
+          "full": 0.35330280674976683,
+          "biology_only": 0.4705837755875663,
+          "absolute_drop": -0.11728096883779948,
+          "relative_drop_pct": -33.195594995899896
+        },
+        "recall": {
+          "full": 0.7002521008403362,
+          "biology_only": 0.5215966386554621,
+          "absolute_drop": 0.17865546218487405,
+          "relative_drop_pct": 25.513020520820845
+        },
+        "f1": {
+          "full": 0.4696500028180127,
+          "biology_only": 0.4947787963332005,
+          "absolute_drop": -0.025128793515187764,
+          "relative_drop_pct": -5.3505362215285786
+        },
+        "roc_auc": {
+          "full": 0.8572944095492036,
+          "biology_only": 0.8235619757616275,
+          "absolute_drop": 0.033732433787576066,
+          "relative_drop_pct": 3.9347549000481408
+        },
+        "pr_auc": {
+          "full": 0.5386959669742764,
+          "biology_only": 0.5019880002497095,
+          "absolute_drop": 0.03670796672456689,
+          "relative_drop_pct": 6.814227129032832
+        },
+        "accuracy": {
+          "full": 0.8431666666666666,
+          "biology_only": 0.8943666666666666,
+          "absolute_drop": -0.05120000000000002,
+          "relative_drop_pct": -6.072346313500695
+        }
+      }
+    }
+  }
+}
